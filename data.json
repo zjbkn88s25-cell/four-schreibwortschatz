@@ -1,0 +1,285 @@
+{
+  "languages": [
+    {
+      "name": "Deutsch",
+      "native": "Deutsch",
+      "status": "Muster",
+      "code": "de"
+    },
+    {
+      "name": "Englisch",
+      "native": "English",
+      "status": "Muster",
+      "code": "en"
+    },
+    {
+      "name": "Koreanisch",
+      "native": "한국어",
+      "status": "Muster",
+      "code": "ko"
+    },
+    {
+      "name": "Türkisch",
+      "native": "Türkçe",
+      "status": "geplant",
+      "code": "tr"
+    },
+    {
+      "name": "Russisch",
+      "native": "Русский",
+      "status": "geplant",
+      "code": "ru"
+    },
+    {
+      "name": "Polnisch",
+      "native": "Polski",
+      "status": "geplant",
+      "code": "pl"
+    },
+    {
+      "name": "Ukrainisch",
+      "native": "Українська",
+      "status": "geplant",
+      "code": "uk"
+    },
+    {
+      "name": "Rumänisch",
+      "native": "Română",
+      "status": "geplant",
+      "code": "ro"
+    },
+    {
+      "name": "Albanisch",
+      "native": "Shqip",
+      "status": "geplant",
+      "code": "sq"
+    },
+    {
+      "name": "Italienisch",
+      "native": "Italiano",
+      "status": "geplant",
+      "code": "it"
+    },
+    {
+      "name": "Französisch",
+      "native": "Français",
+      "status": "geplant",
+      "code": "fr"
+    },
+    {
+      "name": "Spanisch",
+      "native": "Español",
+      "status": "geplant",
+      "code": "es"
+    },
+    {
+      "name": "Portugiesisch",
+      "native": "Português",
+      "status": "geplant",
+      "code": "pt"
+    },
+    {
+      "name": "Griechisch",
+      "native": "Ελληνικά",
+      "status": "geplant",
+      "code": "el"
+    },
+    {
+      "name": "Bulgarisch",
+      "native": "Български",
+      "status": "geplant",
+      "code": "bg"
+    },
+    {
+      "name": "Bosnisch",
+      "native": "Bosanski",
+      "status": "geplant",
+      "code": "bs"
+    },
+    {
+      "name": "Kroatisch",
+      "native": "Hrvatski",
+      "status": "geplant",
+      "code": "hr"
+    },
+    {
+      "name": "Serbisch",
+      "native": "Srpski",
+      "status": "geplant",
+      "code": "sr"
+    },
+    {
+      "name": "Mandarin",
+      "native": "普通话",
+      "status": "geplant",
+      "code": "zh"
+    },
+    {
+      "name": "Vietnamesisch",
+      "native": "Tiếng Việt",
+      "status": "geplant",
+      "code": "vi"
+    },
+    {
+      "name": "Thai",
+      "native": "ไทย",
+      "status": "geplant",
+      "code": "th"
+    },
+    {
+      "name": "Japanisch",
+      "native": "日本語",
+      "status": "geplant",
+      "code": "ja"
+    },
+    {
+      "name": "Usbekisch",
+      "native": "Oʻzbekcha",
+      "status": "geplant",
+      "code": "uz"
+    },
+    {
+      "name": "Nepalesisch",
+      "native": "नेपाली",
+      "status": "geplant",
+      "code": "ne"
+    },
+    {
+      "name": "Filipino",
+      "native": "Filipino",
+      "status": "geplant",
+      "code": "fil"
+    },
+    {
+      "name": "Indonesisch",
+      "native": "Bahasa Indonesia",
+      "status": "geplant",
+      "code": "id"
+    },
+    {
+      "name": "Khmer",
+      "native": "ភាសាខ្មែរ",
+      "status": "geplant",
+      "code": "km"
+    },
+    {
+      "name": "Birmanisch",
+      "native": "မြန်မာဘာသာ",
+      "status": "geplant",
+      "code": "my"
+    },
+    {
+      "name": "Mongolisch",
+      "native": "Монгол",
+      "status": "geplant",
+      "code": "mn"
+    },
+    {
+      "name": "Hindi",
+      "native": "हिन्दी",
+      "status": "geplant",
+      "code": "hi"
+    },
+    {
+      "name": "Bengalisch",
+      "native": "বাংলা",
+      "status": "geplant",
+      "code": "bn"
+    },
+    {
+      "name": "Urdu",
+      "native": "اردو",
+      "status": "geplant",
+      "code": "ur"
+    },
+    {
+      "name": "Arabisch",
+      "native": "العربية",
+      "status": "geplant",
+      "code": "ar"
+    },
+    {
+      "name": "Persisch",
+      "native": "فارسی",
+      "status": "geplant",
+      "code": "fa"
+    },
+    {
+      "name": "Kurmandschi",
+      "native": "Kurmancî",
+      "status": "geplant",
+      "code": "kmr"
+    },
+    {
+      "name": "Sorani",
+      "native": "سۆرانی",
+      "status": "geplant",
+      "code": "ckb"
+    },
+    {
+      "name": "Swahili",
+      "native": "Kiswahili",
+      "status": "geplant",
+      "code": "sw"
+    },
+    {
+      "name": "Somali",
+      "native": "Soomaali",
+      "status": "geplant",
+      "code": "so"
+    },
+    {
+      "name": "Amharisch",
+      "native": "አማርኛ",
+      "status": "geplant",
+      "code": "am"
+    },
+    {
+      "name": "Tigrinya",
+      "native": "ትግርኛ",
+      "status": "geplant",
+      "code": "ti"
+    },
+    {
+      "name": "Hausa",
+      "native": "Hausa",
+      "status": "geplant",
+      "code": "ha"
+    },
+    {
+      "name": "Tamazight",
+      "native": "Tamaziɣt",
+      "status": "geplant",
+      "code": "tzm"
+    },
+    {
+      "name": "Yoruba",
+      "native": "Yorùbá",
+      "status": "geplant",
+      "code": "yo"
+    }
+  ],
+  "articles": [
+    {
+      "id": "person",
+      "title": "Personenbeschreibung",
+      "intro": "Du beschreibst eine Person so genau, dass andere sie erkennen können.",
+      "steps": [
+        "Allgemeine Angaben: Nenne nur, was du weißt.",
+        "Körper: Beschreibe Größe und Körperbau, wenn du sie kennst.",
+        "Haare: Beschreibe Farbe, Länge und Frisur.",
+        "Gesicht: Beschreibe sichtbare Merkmale.",
+        "Kleidung: Beschreibe Oberteil, Hose und Schuhe.",
+        "Gegenstände: Nenne zum Beispiel eine Tasche.",
+        "Besondere Merkmale: Was fällt besonders auf?"
+      ],
+      "examples": [
+        "Marco trägt einen blauen Mantel.",
+        "Marco trägt einen langen, dunkelblauen Mantel.",
+        "Marco trägt einen langen, dunkelblauen Mantel, der bis zu den Knien reicht.",
+        "Marco trägt einen langen, dunkelblauen Mantel, der bis zu den Knien reicht. Besonders auffällig sind die silberfarbenen Knöpfe und die große Kapuze."
+      ],
+      "status": "Entwurf"
+    }
+  ]
+}

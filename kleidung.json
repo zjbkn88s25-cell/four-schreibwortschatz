@@ -1,0 +1,44 @@
+[
+  {
+    "id": "kapuze",
+    "wort": "Kapuze",
+    "artikel": "die",
+    "plural": "Kapuzen",
+    "definition": "Eine Kapuze ist ein Teil eines Kleidungsstücks. Sie bedeckt den Kopf.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ]
+  },
+  {
+    "id": "knopf",
+    "wort": "Knopf",
+    "artikel": "der",
+    "plural": "Knöpfe",
+    "definition": "Mit einem Knopf kannst du zum Beispiel eine Jacke schließen.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ]
+  },
+  {
+    "id": "aermel",
+    "wort": "Ärmel",
+    "artikel": "der",
+    "plural": "Ärmel",
+    "definition": "Ein Ärmel ist der Teil eines Kleidungsstücks, der den Arm bedeckt.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ]
+  }
+]

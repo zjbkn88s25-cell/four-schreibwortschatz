@@ -1,0 +1,7 @@
+(function(root){
+const norm=s=>String(s||'').normalize('NFC').toLocaleLowerCase().trim();
+const fold=s=>norm(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+function distance(a,b){let r=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){let t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]!==b[j-1]));p=t;}}return r[b.length];}
+function search(rows,query,category='',initial=''){let q=fold(query).slice(0,120), tokens=q.split(/[^\p{L}\p{N}]+/u).filter(x=>x.length>2&&!['ein','eine','einen','mit','dem','der','die','das','wie','ich','man','und','hat','sich'].includes(x));return rows.filter(x=>(!category||x.kategorie===category)&&(!initial||norm(x.wort).startsWith(norm(initial)))).map(x=>{let names=[x.wort,x.plural,...Object.values(x.uebersetzungen||{})].map(fold), text=fold([x.definition,x.kategorie,...(x.merkmale||[])].join(' '));let score=!q?1:names.includes(q)?100:names.some(n=>n.startsWith(q))?80:names.some(n=>n.includes(q))?65:tokens.length&&tokens.every(t=>text.includes(t))?50:0;if(!score&&q.length>=3&&!q.includes(' ')&&names.some(n=>Math.abs(n.length-q.length)<=2&&distance(n,q)<=(q.length<4?1:2)))score=30;return {x,score};}).filter(r=>r.score).sort((a,b)=>b.score-a.score||a.x.wort.localeCompare(b.x.wort,'de')).map(r=>r.x);}
+const api={search,fold,distance};if(typeof module!=='undefined')module.exports=api;else root.FourSearch=api;
+})(typeof globalThis!=='undefined'?globalThis:this);

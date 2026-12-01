@@ -1,0 +1,82 @@
+[
+  {
+    "id": "mantel",
+    "wort": "Mantel",
+    "artikel": "der",
+    "plural": "Mäntel",
+    "definition": "Ein Mantel ist ein längeres Kleidungsstück. Du trägst ihn über anderer Kleidung.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "uebersetzungen": {},
+    "status": "entwurf",
+    "beziehungen": [
+      "kapuze",
+      "knopf",
+      "aermel"
+    ],
+    "offene_beziehungen": []
+  },
+  {
+    "id": "fuchs",
+    "wort": "Fuchs",
+    "artikel": "der",
+    "plural": "Füchse",
+    "definition": "Der Fuchs hat einen buschigen Schwanz.",
+    "kategorie": "Tiere",
+    "bild": null,
+    "uebersetzungen": {
+      "en": "fox",
+      "ko": "여우"
+    },
+    "status": "entwurf",
+    "beziehungen": [],
+    "offene_beziehungen": [
+      "Säugetier"
+    ]
+  },
+  {
+    "id": "kapuze",
+    "wort": "Kapuze",
+    "artikel": "die",
+    "plural": "Kapuzen",
+    "definition": "Eine Kapuze ist ein Teil eines Kleidungsstücks. Sie bedeckt den Kopf.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ],
+    "offene_beziehungen": []
+  },
+  {
+    "id": "knopf",
+    "wort": "Knopf",
+    "artikel": "der",
+    "plural": "Knöpfe",
+    "definition": "Mit einem Knopf kannst du zum Beispiel eine Jacke schließen.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ],
+    "offene_beziehungen": []
+  },
+  {
+    "id": "aermel",
+    "wort": "Ärmel",
+    "artikel": "der",
+    "plural": "Ärmel",
+    "definition": "Ein Ärmel ist der Teil eines Kleidungsstücks, der den Arm bedeckt.",
+    "kategorie": "Kleidung",
+    "bild": null,
+    "status": "entwurf",
+    "uebersetzungen": {},
+    "beziehungen": [
+      "mantel"
+    ],
+    "offene_beziehungen": []
+  }
+]
