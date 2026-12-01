@@ -1,0 +1,168 @@
+name: FOUR Bildpilot (nur Entwuerfe)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - name: Bildpilot isoliert ausfuehren
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/four-pilot/tools" "$RUNNER_TEMP/four-pilot/data"
+          cd "$RUNNER_TEMP/four-pilot"
+          cat > tools/image_discovery.py <<'FOUR_EOF'
+          """Development-only candidate discovery. No automatic download or approval."""
+          import argparse,json,os,time
+          from pathlib import Path
+          from urllib.parse import urlencode
+          from urllib.request import Request,urlopen
+          P=Path(__file__).resolve().parents[1]
+          def request(url,params):
+              with urlopen(Request(url+'?'+urlencode(params),headers={'User-Agent':'FOUR-learning-development/0.8 (manual image review)'}),timeout=30) as r:
+                  return json.load(r)
+          def discover(word,provider,fetch=request):
+              q=word['wort']+' '+word['kategorie']
+              if provider=='commons':
+                  data=fetch('https://commons.wikimedia.org/w/api.php',{'action':'query','generator':'search','gsrsearch':q,'gsrnamespace':6,'gsrlimit':5,'prop':'imageinfo','iiprop':'url|mime|extmetadata','format':'json'})
+                  return [dict(id='commons-'+str(p['pageid']),provider=provider,word_id=word['id'],title=p['title'],source=i.get('descriptionurl'),mime=i.get('mime'),download_url=i.get('url'),metadata=i.get('extmetadata',{}),status='entwurf') for p in data.get('query',{}).get('pages',{}).values() for i in p.get('imageinfo',[]) if i.get('mime','').startswith('image/')]
+              if provider=='openverse':
+                  data=fetch('https://api.openverse.org/v1/images/',{'q':word['wort'],'license':'cc0,pdm,by,by-sa','page_size':5,'mature':'false'})
+                  return [dict(id='openverse-'+str(h['id']),provider=provider,word_id=word['id'],title=h.get('title'),source=h.get('foreign_landing_url'),author=h.get('creator'),license=h.get('license'),license_version=h.get('license_version'),license_url=h.get('license_url'),download_url=h.get('url'),status='entwurf') for h in data.get('results',[])]
+              if provider!='pixabay': raise ValueError('Unbekannter Anbieter')
+              key=os.environ.get('PIXABAY_API_KEY')
+              if not key: raise ValueError('PIXABAY_API_KEY fehlt')
+              data=fetch('https://pixabay.com/api/',{'key':key,'q':q,'lang':'de','safesearch':'true','image_type':'all','per_page':5})
+              return [dict(id='pixabay-'+str(h['id']),provider=provider,word_id=word['id'],title=h.get('tags',''),source=h['pageURL'],author=h.get('user'),status='entwurf') for h in data.get('hits',[])]
+          def merge(old,new):
+              result={(x['id'],x['word_id']):x for x in old}
+              for x in new: result.setdefault((x['id'],x['word_id']),x)
+              return list(result.values())
+          def main():
+              p=argparse.ArgumentParser();p.add_argument('--provider',choices=['commons','pixabay','openverse'],required=True);p.add_argument('--limit',type=int,default=5);a=p.parse_args()
+              if not 1<=a.limit<=100: p.error('limit 1–100')
+              words=json.loads((P/'data/woerter.json').read_text()); f=P/'data/bildkandidaten.json'; old=json.loads(f.read_text()); new=[]
+              for w in [w for w in words if not w.get('bild') and not any(c['word_id']==w['id'] and c['provider']==a.provider for c in old)][:a.limit]:
+                  new.extend(discover(w,a.provider));time.sleep(1)
+              tmp=f.with_suffix('.tmp');tmp.write_text(json.dumps(merge(old,new),ensure_ascii=False,indent=2));tmp.replace(f)
+              print(len(new),'Kandidaten; keine Freigabe, kein Bilddownload.')
+          if __name__=='__main__': main()
+          FOUR_EOF
+          cat > tools/image_policy.py <<'FOUR_EOF'
+          """Fail-closed publication policy; human review is mandatory."""
+          import re, hashlib, html
+          from pathlib import Path
+          from urllib.parse import urlparse
+          LICENSES={'CC0':'https://creativecommons.org/publicdomain/zero/1.0/','Public Domain':'https://creativecommons.org/publicdomain/mark/1.0/'}
+          for v in ('2.0','2.5','3.0','4.0'):
+           for k in ('BY','BY-SA'): LICENSES[f'CC {k} {v}']=f'https://creativecommons.org/licenses/{k.lower()}/{v}/'
+          LICENSES['Pixabay Content License']='https://pixabay.com/service/license-summary/'
+          def https(u):
+           p=urlparse(u or ''); return p.scheme=='https' and bool(p.hostname) and not p.username and not p.password
+
+          def check(x,root):
+           def need(ok,msg):
+            if not ok: raise ValueError(msg)
+           need(bool(re.fullmatch('[a-z0-9-]+',x.get('id',''))),'Bild-ID')
+           need(x.get('status')=='freigegeben','Keine Freigabe')
+           need(x.get('lizenz') in LICENSES and x.get('lizenz_url')==LICENSES.get(x.get('lizenz')),'Lizenz nicht zugelassen')
+           need(all(isinstance(x.get(k),str) and x[k].strip() for k in ('urheber','quelle','pruefdatum','alternativtext','bearbeitung','pruefer','datei','sha256','titel')),'Metadaten fehlen')
+           need(https(x['quelle']),'Quell-URL')
+           need(x.get('anbieter') in ('commons','openverse','pixabay'),'Anbieter')
+           need(all(x.get(k) is True for k in ('lizenz_geprueft','drittrechte_geprueft','inhalt_geprueft','weitergabe_geprueft')),'Manuelle Prüfung fehlt')
+           p=(root/x['datei']).resolve(); need(p.is_relative_to((root/'images').resolve()) and p.is_file() and p.suffix.lower() in ('.jpg','.jpeg','.png','.webp'),'Bilddatei')
+           need(hashlib.sha256(p.read_bytes()).hexdigest()==x['sha256'],'Datei verändert')
+           return p
+
+          def credits(x):
+           e=html.escape
+           return f'<small>{e(x["titel"])} · {e(x["urheber"])} · <a href="{e(x["lizenz_url"],quote=True)}">{e(x["lizenz"])}</a> · <a href="{e(x["quelle"],quote=True)}">Originalquelle</a> · Bearbeitung: {e(x["bearbeitung"])}</small>'
+          FOUR_EOF
+          cat > tools/prepare_image.py <<'FOUR_EOF'
+          """Manual reviewed source file -> optimized local draft. Never approves images."""
+          import argparse, hashlib, json
+          from pathlib import Path
+          from PIL import Image, ImageOps
+
+          def prepare(source,target):
+           Image.MAX_IMAGE_PIXELS=40_000_000
+           with Image.open(source) as im:
+            if im.format not in ('JPEG','PNG','WEBP') or getattr(im,'is_animated',False): raise ValueError('Nicht unterstütztes Format')
+            im=ImageOps.exif_transpose(im).convert('RGBA'); im.thumbnail((1200,1200))
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if target.exists(): raise FileExistsError(target)
+            im.save(target,'WEBP',quality=85)
+           return {'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'status':'entwurf','bearbeitung':'Verkleinert, WebP-Konvertierung, Metadaten entfernt'}
+          if __name__=='__main__':
+           p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('target',type=Path);a=p.parse_args();print(json.dumps(prepare(a.source,a.target),ensure_ascii=False))
+          FOUR_EOF
+          cat > tools/live_images.py <<'FOUR_EOF'
+          """Bounded Commons-only draft download; never publishes or approves."""
+          import argparse,json,tempfile
+          from pathlib import Path
+          from urllib.parse import urlparse
+          from urllib.request import Request,build_opener,HTTPRedirectHandler
+          from image_discovery import discover,P
+          from prepare_image import prepare
+          from image_policy import LICENSES
+          MAX=12*1024*1024
+
+          def allowed(url):
+           p=urlparse(url or '')
+           return p.scheme=='https' and p.netloc=='upload.wikimedia.org' and p.path.startswith('/wikipedia/commons/')
+          class NoRedirect(HTTPRedirectHandler):
+           def redirect_request(self,*args,**kwargs): raise ValueError('Redirect gesperrt')
+          def download(url,target):
+           if not allowed(url): raise ValueError('Download-Host nicht zugelassen')
+           with build_opener(NoRedirect()).open(Request(url,headers={'User-Agent':'FOUR-learning-development/1.0 (manual review)'}),timeout=30) as r:
+            if r.headers.get_content_type() not in ('image/jpeg','image/png','image/webp'): raise ValueError('Bildformat')
+            data=r.read(MAX+1)
+            if len(data)>MAX: raise ValueError('Datei zu groß')
+            target.write_bytes(data)
+          def eligible(c):
+           m=c.get('metadata',{}); url=m.get('LicenseUrl',{}).get('value','').replace('http://','https://',1).rstrip('/')+'/'
+           return c.get('provider')=='commons' and c.get('mime') in ('image/jpeg','image/png','image/webp') and allowed(c.get('download_url')) and url in LICENSES.values() and url!=LICENSES['Pixabay Content License']
+          def run(out,fetch=discover,save=download):
+           out.mkdir(parents=True,exist_ok=False); report=[]
+           words=json.loads((P/'data/woerter.json').read_text())
+           for provider in ('commons','openverse'):
+            try:
+             candidates=fetch(words[0],provider)
+             (out/(provider+'.json')).write_text(json.dumps(candidates,ensure_ascii=False,indent=2))
+             report.append({'provider':provider,'count':len(candidates)})
+             if provider=='commons':
+              for c in [c for c in candidates if eligible(c)][:2]:
+               try:
+                with tempfile.TemporaryDirectory() as d:
+                 raw=Path(d)/'raw';save(c['download_url'],raw)
+                 meta=prepare(raw,out/(str(int(c['id'].removeprefix('commons-')))+'.webp'))
+                report.append({'candidate':c['id'],**meta})
+               except Exception as e: report.append({'candidate':c['id'],'error':type(e).__name__})
+            except Exception as e: report.append({'provider':provider,'error':type(e).__name__})
+           (out/'report.json').write_text(json.dumps(report,indent=2));return report
+          if __name__=='__main__':
+           p=argparse.ArgumentParser();p.add_argument('--out',type=Path,required=True);a=p.parse_args();print(run(a.out))
+          FOUR_EOF
+          cat > data/woerter.json <<'FOUR_EOF'
+          [{"id": "mantel", "wort": "Mantel", "artikel": "der", "plural": "Mäntel", "definition": "Ein Mantel ist ein längeres Kleidungsstück. Du trägst ihn über anderer Kleidung.", "kategorie": "Kleidung", "bild": null, "uebersetzungen": {}, "status": "entwurf", "beziehungen": ["kapuze", "knopf", "aermel"], "offene_beziehungen": []}]
+          FOUR_EOF
+          python tools/live_images.py --out "$RUNNER_TEMP/four-image-pilot"
+          python - <<'PY_CHECK'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"four-image-pilot"
+          r=json.loads((p/"report.json").read_text())
+          if not any(x.get("status")=="entwurf" for x in r):
+              raise SystemExit("Kein Bildentwurf beschafft; Bericht prüfen.")
+          PY_CHECK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: four-image-pilot
+          path: ${{ runner.temp }}/four-image-pilot
+          retention-days: 7
